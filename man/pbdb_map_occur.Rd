@@ -49,6 +49,7 @@ effort (number of fossil records per cell).
 The argument \code{show = "coords"} in the \code{\link[=pbdb_occurrences]{pbdb_occurrences()}}
 function is required. We recommend the use of a cairo device
 (\code{\link[=X11]{X11()}}) for better visualization of the maps. See Examples.
+This function requires the \code{terra} package.
 }
 \examples{
 \dontrun{

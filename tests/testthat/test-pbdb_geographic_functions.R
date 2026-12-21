@@ -23,6 +23,7 @@ test_that("pbdb_map_occur() throws an error if coordinates are missing", {
 })
 
 test_that("pbdb_map_occur() returns a SpatRaster object", {
+  skip_if_not_installed("terra")
   r <- pbdb_map_occur(data, do_plot = FALSE)
   expect_s4_class(r, "SpatRaster")
 })
@@ -35,6 +36,7 @@ test_that("pbdb_map_richness() throws an error if coordinates are missing", {
 })
 
 test_that("pbdb_map_richness() returns a SpatRaster object", {
+  skip_if_not_installed("terra")
   r <- pbdb_map_richness(data, do_plot = FALSE)
   expect_s4_class(r, "SpatRaster")
 })

@@ -55,6 +55,13 @@ from [GitHub](https://github.com/) with:
 devtools::install_github("ropensci/paleobioDB")
 ```
 
+The raster maps made by `pbdb_map_occur()` and `pbdb_map_richness()`
+also need the terra package:
+
+```r
+install.packages("terra")
+```
+
 ## General overview
 
 `paleobioDB` provides functions that wrap most endpoints of the

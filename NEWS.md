@@ -1,3 +1,13 @@
+paleobioDB (development version)
+================================
+
+### OTHER CHANGES
+
+* `terra` moved from Imports to Suggests. Only `pbdb_map_occur()` and
+  `pbdb_map_richness()` use it, and they now ask for it to be
+  installed if it is missing. Loading the package no longer loads
+  `terra`.
+
 paleobioDB 1.0.1
 ================
 

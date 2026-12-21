@@ -1,7 +1,7 @@
 Type: Package
 Package: paleobioDB
 Title: Download and Process Data from the Paleobiology Database
-Version: 1.0.1
+Version: 1.0.1.9000
 Authors@R: c(
     person("Sara", "Varela", , "sara.varela@uvigo.gal", role = "aut",
            comment = c(ORCID = "0000-0002-5756-5737")),
@@ -23,10 +23,10 @@ BugReports: https://github.com/ropensci/paleobioDB/issues
 Imports:
     curl,
     jsonlite,
-    maps,
-    terra
+    maps
 Suggests:
     roxygen2,
+    terra,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
 Encoding: UTF-8

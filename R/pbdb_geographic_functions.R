@@ -131,20 +131,32 @@ pbdb_map <- function(data, col_int = "white", pch = 19, col_ocean = "black",
   maps::map(col = col_int, fill = TRUE, mar = margins, add = TRUE, ...)
 }
 
+# terra is only needed for the raster maps, so it is suggested rather than
+# imported; this stops with an informative error when it is missing
+.check_terra <- function(fun) {
+  if (!requireNamespace("terra", quietly = TRUE)) {
+    stop(
+      "Package 'terra' is required by ", fun, "(). ",
+      "Please install it with install.packages(\"terra\").",
+      call. = FALSE
+    )
+  }
+}
+
 .rasterize_coords <- function(y, res, ...) {
   e <- maps::map(plot = FALSE, ...)
-  ext <- ext(e$range)
-  r <- rast(ext)
-  res(r) <- res
-  values(r) <- NA
-  r <- rasterize(y[, 1:2], r, y[, 3], fun = sum)
+  ext <- terra::ext(e$range)
+  r <- terra::rast(ext)
+  terra::res(r) <- res
+  terra::values(r) <- NA
+  r <- terra::rasterize(y[, 1:2], r, y[, 3], fun = sum)
   r
 }
 
 #' @importFrom grDevices adjustcolor colorRampPalette
 .add_pattern <- function(r, col_eff, ...) {
   pal <- colorRampPalette(col_eff)
-  plot(r, col = adjustcolor(pal(50), alpha.f = 0.8), add = TRUE, ...)
+  terra::plot(r, col = adjustcolor(pal(50), alpha.f = 0.8), add = TRUE, ...)
 }
 
 .plot_raster_rich <- function(r, col_eff, col_ocean, col_int,
@@ -177,6 +189,7 @@ pbdb_map <- function(data, col_int = "white", pch = 19, col_ocean = "black",
 #' @details The argument `show = "coords"` in the [pbdb_occurrences()]
 #'   function is required. We recommend the use of a cairo device
 #'   ([X11()]) for better visualization of the maps. See Examples.
+#'   This function requires the `terra` package.
 #' @returns A `SpatRaster` object with the sampling effort (number of
 #'   fossil records per cell). This `SpatRaster` object has the
 #'   resolution that was specified in the `res` argument. The default
@@ -207,6 +220,7 @@ pbdb_map_occur <- function(data,
       "Please, add 'show = c(\"coords\")' to your pbdb_occurrences query."
     )
   }
+  .check_terra("pbdb_map_occur")
 
   y <- as.matrix(.extract_lat_lng(data))
   r <- .rasterize_coords(y, res, ...)
@@ -224,10 +238,10 @@ pbdb_map_occur <- function(data,
 
 .extract_rank_species <- function(data, res = res) {
   e <- maps::map(plot = FALSE)
-  ext <- ext(e$range)
-  r <- rast(ext)
-  res(r) <- c(res, res)
-  values(r) <- 0
+  ext <- terra::ext(e$range)
+  r <- terra::rast(ext)
+  terra::res(r) <- c(res, res)
+  terra::values(r) <- 0
 
   if (length(data$accepted_rank) != 0) {
     identified <- data[!is.na(data$accepted_rank), ]
@@ -244,20 +258,22 @@ pbdb_map_occur <- function(data,
     x <- as.matrix(
       do.call(rbind, lapply(spl_crd, function(x) c(x$lng[1], x$lat[1], 1)))
     )
-    rasterize(x[, 1:2, drop = FALSE], r, x[, 3])
+    terra::rasterize(x[, 1:2, drop = FALSE], r, x[, 3])
   })
 
-  all <- sum(rast(rast_list), na.rm = TRUE)
-  values(all)[values(all) == 0] <- NA
+  all <- sum(terra::rast(rast_list), na.rm = TRUE)
+  vals <- terra::values(all)
+  vals[vals == 0] <- NA
+  terra::values(all) <- vals
   all
 }
 
 .extract_rank_all <- function(data, res = res, rank = "genus") {
   e <- maps::map(plot = FALSE)
-  ext <- ext(e$range)
-  r <- rast(ext)
-  res(r) <- c(res, res)
-  values(r) <- 0
+  ext <- terra::ext(e$range)
+  r <- terra::rast(ext)
+  terra::res(r) <- c(res, res)
+  terra::values(r) <- 0
   ranks <- data.frame(
     rank = c("genus", "family", "order", "class", "phylum"),
     accepted_rank = c(
@@ -285,11 +301,13 @@ pbdb_map_occur <- function(data,
     x <- as.matrix(
       do.call(rbind, lapply(s, function(x) c(x$lng[1], x$lat[1], 1)))
     )
-    rasterize(x[, 1:2, drop = FALSE], r, x[, 3])
+    terra::rasterize(x[, 1:2, drop = FALSE], r, x[, 3])
   })
 
-  all <- sum(rast(rast_list), na.rm = TRUE)
-  values(all)[values(all) == 0] <- NA
+  all <- sum(terra::rast(rast_list), na.rm = TRUE)
+  vals <- terra::values(all)
+  vals[vals == 0] <- NA
+  terra::values(all) <- vals
   all
 }
 
@@ -318,7 +336,7 @@ pbdb_map_occur <- function(data,
 #' @details The argument `show = c("coords", "classext")` in the
 #'   [pbdb_occurrences()] function is required. We recommend the use
 #'   of a cairo device ([X11()]) for better visualization of the
-#'   graphs. See Examples.
+#'   graphs. See Examples. This function requires the `terra` package.
 #' @returns A `SpatRaster` object with the richness of the specified
 #'   taxon rank per cell. This `SpatRaster` object has the resolution
 #'   that was specified in the `res` argument. The default is `res =
@@ -367,6 +385,7 @@ pbdb_map_richness <- function(data,
       "See \"pbdb_map_richness\" help page."
     )
   }
+  .check_terra("pbdb_map_richness")
 
   if (rank == "species") {
     r <- .extract_rank_species(data, res)

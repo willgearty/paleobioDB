@@ -103,13 +103,5 @@
 #' @importFrom graphics segments
 #' @importFrom graphics text
 #' @importFrom graphics title
-#' @importFrom terra ext
-#' @importFrom terra rast
-#' @importFrom terra rasterize
-#' @importFrom terra res
-#' @importFrom terra res<-
-#' @importFrom terra values
-#' @importFrom terra values<-
-#' @importMethodsFrom terra plot
 ## usethis namespace: end
 NULL
